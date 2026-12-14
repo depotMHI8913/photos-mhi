@@ -25,7 +25,9 @@ const MHIQ = (() => {
   async function b64(buf) { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
   async function post(r, body, keepalive) {
     const res = await fetch(relayUrl(r), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), keepalive: !!keepalive });
-    const t = await res.text(); try { return JSON.parse(t); } catch (e) { throw new Error('réponse inattendue du relais (' + res.status + ')'); }
+    const t = await res.text(); let j; try { j = JSON.parse(t); } catch (e) { throw new Error('relais momentanément surchargé (' + res.status + ')'); }   // page d'erreur Google : nouvel essai bientôt
+    if (j && !j.ok && j.retry) throw new Error('relais momentanément surchargé');   // erreur passagère chez Google : la photo n'est pas refusée, elle repart bientôt
+    return j;
   }
   let legacy = false;   // relais pas encore mis à jour : envoi complet en une fois, comme avant
   const ident = (it) => ({ plate: it.plate, note: it.note, who: it.who, prenom: it.prenom, nom: it.nom, mail: it.mail });

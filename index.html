@@ -83,7 +83,12 @@
   #plaque::placeholder { color: #9aa3a7; font-weight: 500; letter-spacing: .06em; opacity: 1; font-size: 18px; }
 
   .prev { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
-  .prev img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; box-shadow: 0 0 0 1px var(--gris); animation: up .3s ease both; }
+  .prev .ph { position: relative; }
+  .prev .del { all: unset; position: absolute; top: -7px; right: -7px; z-index: 2; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--bad); color: #fff; font-size: 15px; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,.3); cursor: pointer; }
+  .prev .del:focus-visible { outline: 3px solid var(--bleu); outline-offset: 2px; }
+  .prev button.zoom { all: unset; display: block; cursor: zoom-in; border-radius: 12px; -webkit-tap-highlight-color: transparent; }
+  .prev button:focus-visible { outline: 3px solid var(--bleu); outline-offset: 2px; }
+  .prev img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; box-shadow: 0 0 0 1px var(--gris); animation: up .3s ease both; }
   .addrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
   .add { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px dashed var(--gris); background: transparent; color: var(--marine); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
   @media (prefers-color-scheme: dark) { .add { color: var(--txt); } }
@@ -135,7 +140,20 @@
   @media (prefers-color-scheme: dark) { .slogan { color: var(--beige); opacity: .75; } }
   @media (max-width: 389px) { .big { gap: 12px; padding: 12px 14px; } .big .lbl b { font-size: 17px; } .big .ico { width: 46px; height: 46px; } .sec { font-size: 14px; padding: 13px 10px; } .hero h1 { font-size: 27px; } }
   @media (max-width: 340px) { main { padding: 0 10px 8px; } .card { padding: 18px 14px; } .big .chev { display: none; } .big .lbl b { font-size: 16.5px; } .hero { padding-left: 16px; padding-right: 16px; } }
-  @media (prefers-reduced-motion: reduce) { .card, .prev img { animation: none; } .qsum.wait::before { animation-duration: 2.4s; } }
+  .lb { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: #070d10; color: #fff; touch-action: pan-y pinch-zoom; animation: fade .18s ease both; }
+  .lb.hide { display: none; }
+  .lb-top { display: flex; align-items: center; justify-content: space-between; padding: max(12px, env(safe-area-inset-top)) 14px 8px; font-size: 15px; font-weight: 600; }
+  .lb-x { all: unset; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.12); font-size: 22px; cursor: pointer; }
+  .lb-img { flex: 1; min-height: 0; display: grid; place-items: center; padding: 6px 10px; }
+  .lb-img img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px; user-select: none; -webkit-user-drag: none; }
+  .lb-nav { display: flex; gap: 12px; justify-content: center; padding: 10px 14px max(16px, env(safe-area-inset-bottom)); }
+  .lb-nav button { all: unset; min-width: 120px; text-align: center; padding: 12px 16px; border-radius: 14px; background: rgba(255,255,255,.12); font-size: 15px; font-weight: 600; cursor: pointer; }
+  .lb-nav button[disabled] { opacity: .3; cursor: default; }
+  .lb-del { display: flex; justify-content: center; padding: 0 14px 6px; }
+  .lb-del button { all: unset; padding: 11px 18px; border-radius: 14px; border: 1px solid rgba(239,125,112,.6); color: #ff9b8f; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .lb-del button.sure { background: #c0392b; border-color: #c0392b; color: #fff; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .lb { animation: none; } .card, .prev img { animation: none; } .qsum.wait::before { animation-duration: 2.4s; } }
 </style>
 </head>
 <body>
@@ -229,6 +247,7 @@
     <div class="card hide" id="form">
       <div class="ctitle"><span class="badge"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg></span><b>Votre envoi</b><span class="count" id="pcount"></span></div>
       <div class="prev" id="prev"></div>
+      <p class="hint" id="prev-tip" style="margin:6px 0 0;font-size:13px;color:var(--sub)">Touchez une photo pour l’agrandir.</p>
       <div class="addrow"><button class="add" id="add-cam" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.2l1.6-2.4h7.4L17.3 7h2.2A1.5 1.5 0 0 1 21 8.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/><circle cx="12" cy="13.3" r="3.7"/></svg>Autre photo</button><button class="add" id="add-gal" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5.2-5.2L6 20"/></svg>Galerie</button></div>
       <div class="muted addhint">Même véhicule : ajoutez par exemple une photo du véhicule et une du disque derrière le pare-brise.</div>
       <div class="gps" id="gps"></div>
@@ -326,8 +345,35 @@ function locate() {
 function paintGps() { $('#gps').textContent = !pending.some((p) => p.cam) ? '' : fix ? `Position enregistrée (± ${fix.acc} m)` : 'Position non disponible : pas grave, le site est connu par le lien.'; }
 function paintPrev() {
   $('#pcount').textContent = pending.length + ' photo' + (pending.length > 1 ? 's' : '');
-  $('#prev').innerHTML = ''; for (const p of pending) { const i = new Image(); i.src = p.url; $('#prev').appendChild(i); }
+  $('#prev').innerHTML = ''; pending.forEach((p, k) => { const w = document.createElement('div'); w.className = 'ph'; const b = document.createElement('button'); b.type = 'button'; b.className = 'zoom'; b.setAttribute('aria-label', 'Agrandir la photo ' + (k + 1)); const i = new Image(); i.src = p.url; i.alt = ''; b.appendChild(i); b.onclick = () => lbOpen(k);
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'del'; x.textContent = '✕'; x.setAttribute('aria-label', 'Supprimer la photo ' + (k + 1)); x.onclick = () => { if (confirm('Supprimer cette photo de l’envoi ?')) removePhoto(k); };
+    w.append(b, x); $('#prev').appendChild(w); });
+  $('#prev-tip').textContent = pending.length > 1 ? 'Touchez une photo pour l’agrandir, ou la croix rouge pour la retirer.' : 'Touchez la photo pour l’agrandir, ou la croix rouge pour la retirer.';
 }
+/* une photo prise par erreur : retirée de l'envoi (et du relais si elle y était déjà partie), sans quitter la page */
+function removePhoto(k) { const p = pending[k]; if (!p) return; pending.splice(k, 1); dropDrafts([p]);
+  if (!pending.length) { if (lbEl && !lbEl.classList.contains('hide')) { lbClose(); try { history.back(); } catch (e) { /* */ } } $('#cancel').onclick(); return; }
+  paintPrev(); paintGps(); if (lbEl && !lbEl.classList.contains('hide')) lbPaint(); }
+/* photos agrandies : avant l'envoi, pour vérifier ce qui a été pris (glisser ou flèches pour passer de l'une à l'autre) */
+let lbK = 0, lbEl = null;
+function lbPaint() { const n = pending.length; if (!n) return lbClose(); lbK = Math.max(0, Math.min(lbK, n - 1));
+  lbEl.querySelector('.lb-n').textContent = `Photo ${lbK + 1} sur ${n}`; lbEl.querySelector('.lb-img img').src = pending[lbK].url;
+  const dl = lbEl.querySelector('[data-a="d"]'); dl.classList.remove('sure'); dl.textContent = 'Supprimer cette photo';
+  lbEl.querySelector('[data-a="p"]').disabled = lbK === 0; lbEl.querySelector('[data-a="n"]').disabled = lbK === n - 1; lbEl.querySelector('.lb-nav').style.display = n > 1 ? '' : 'none'; }
+function lbOpen(k) {
+  if (!lbEl) { lbEl = document.createElement('div'); lbEl.className = 'lb hide'; lbEl.setAttribute('role', 'dialog'); lbEl.setAttribute('aria-modal', 'true');
+    lbEl.innerHTML = '<div class="lb-top"><span class="lb-n"></span><button type="button" class="lb-x" data-a="x" aria-label="Fermer">✕</button></div><div class="lb-img"><img alt="Photo prise"></div><div class="lb-del"><button type="button" data-a="d">Supprimer cette photo</button></div><div class="lb-nav"><button type="button" data-a="p">‹ Précédente</button><button type="button" data-a="n">Suivante ›</button></div>';
+    document.body.appendChild(lbEl);
+    lbEl.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (b) { if (b.dataset.a === 'd') { if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Confirmer la suppression'; } else removePhoto(lbK); return; } if (b.dataset.a === 'x') history.back(); else { lbK += b.dataset.a === 'n' ? 1 : -1; lbPaint(); } } else if (e.target === lbEl || e.target.classList.contains('lb-img')) history.back(); });
+    let sx = null; lbEl.addEventListener('touchstart', (e) => { sx = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+    lbEl.addEventListener('touchend', (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50) { const k2 = lbK + (dx < 0 ? 1 : -1); if (k2 >= 0 && k2 < pending.length) { lbK = k2; lbPaint(); } } });
+    document.addEventListener('keydown', (e) => { if (lbEl.classList.contains('hide')) return; if (e.key === 'Escape') history.back(); else if (e.key === 'ArrowRight' && lbK < pending.length - 1) { lbK++; lbPaint(); } else if (e.key === 'ArrowLeft' && lbK > 0) { lbK--; lbPaint(); } });
+    addEventListener('popstate', () => { if (lbEl && !lbEl.classList.contains('hide')) lbClose(true); }); }
+  lbK = k; lbPaint(); lbEl.classList.remove('hide'); document.body.style.overflow = 'hidden';
+  try { history.pushState({ lb: 1 }, ''); } catch (e) { /* */ }   // bouton « retour » du téléphone : ferme la photo, ne quitte pas la page
+  lbEl.querySelector('.lb-x').focus();
+}
+function lbClose() { if (!lbEl) return; lbEl.classList.add('hide'); document.body.style.overflow = ''; }
 function showForm() {
   $('#pick').classList.add('hide'); $('#form').classList.remove('hide');
   paintPrev();
@@ -385,7 +431,7 @@ $('#fcam').onchange = (e) => addFiles(e.target.files, true);
 $('#fgal').onchange = (e) => addFiles(e.target.files, false);
 $('#add-cam').onclick = () => { locate(); $('#fcam').value = ''; $('#fcam').click(); };   // autre photo du même véhicule (par exemple le disque derrière le pare-brise)
 $('#add-gal').onclick = () => { $('#fgal').value = ''; $('#fgal').click(); };
-$('#cancel').onclick = () => { dropDrafts(pending); pending = []; batch = null; $('#form').classList.add('hide'); $('#pick').classList.remove('hide'); paintIdent(false); };
+$('#cancel').onclick = (ev) => { if (ev && pending.length && !confirm(pending.length > 1 ? `Annuler cet envoi et supprimer ses ${pending.length} photos ? Elles ne sont pas enregistrées sur le téléphone.` : 'Annuler cet envoi et supprimer la photo ? Elle n’est pas enregistrée sur le téléphone.')) return; $('#resume') && $('#resume').remove(); dropDrafts(pending); pending = []; batch = null; $('#form').classList.add('hide'); $('#pick').classList.remove('hide'); paintIdent(false); };
 const CH = /^(AG|AI|AR|BE|BL|BS|FR|GE|GL|GR|JU|LU|NE|NW|OW|SG|SH|SO|SZ|TG|TI|UR|VD|VS|ZG|ZH)[0-9]{1,6}$/;
 const plateKey = (v) => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const plateOk = (v) => { const k = plateKey(v); return k.length >= 4 && /[0-9]/.test(k); };
@@ -397,7 +443,7 @@ $('#send').onclick = async () => {
   if (!plateOk($('#plaque').value)) { paintPlate(); $('#plaque').focus(); return; }
   if (!idOk(ID)) { paintIdent(true); return; }
   const common = { r: cur.r, k: cur.k, plate: $('#plaque').value.trim(), note: $('#note').value.trim(), who: whoName(), prenom: ID.prenom, nom: ID.nom, mail: ID.mail };
-  $('#send').disabled = true; $('#send').textContent = 'Envoi…';
+  $('#send').disabled = true; $('#send').textContent = 'Envoi…'; $('#resume') && $('#resume').remove();
   const ps = pending, bt = batch; pending = []; batch = null;
   for (const p of ps) { try { await p.prep; } catch (e) { /* préparation ratée : l'original part tel quel */ } let it = await MHIQ.get(p.id);
     if (!it) { try { it = { id: p.id, batch: bt, added: Date.now(), r: common.r, k: common.k, buf: await p.file.arrayBuffer(), mime: p.file.type || 'image/jpeg', name: (p.file.name || 'photo').replace(/\.\w+$/, '') + '.jpg', ts: p.ts, tsSrc: p.cam ? 'camera' : 'fichier', h0: '', sz0: p.file.size, h1: '', cam: p.cam }; } catch (e) { continue; } }
@@ -426,7 +472,9 @@ async function paintQueue() {
     const when = new Date(it.ts).toLocaleString('fr-CH', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     d.innerHTML = `<div class="t">${when}${it.plate ? ' · ' + it.plate.replace(/[<&]/g, '') : ''}<br><span class="st ${st[0]}">${st[1].replace(/[<&]/g, '')}</span></div>`;
     const pb = it.blob || (it.buf ? new Blob([it.buf], { type: it.mime || 'image/jpeg' }) : null); if (pb) { const i = new Image(); i.src = URL.createObjectURL(pb); i.onload = () => URL.revokeObjectURL(i.src); d.prepend(i); }
-    if (it.state === 'bad') { const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = 'Retirer'; b.style.padding = '6px 10px'; b.onclick = async () => { await qDel(it.id); paintQueue(); }; d.appendChild(b); }
+    if (it.state === 'bad') { const st2 = d.querySelector('.st'); if (st2) st2.textContent += ' · nouvel essai automatique toutes les 30 min';
+      const a = document.createElement('button'); a.className = 'btn ghost'; a.textContent = 'Réessayer'; a.style.padding = '6px 10px'; a.onclick = async () => { const y = await MHIQ.get(it.id); if (y) { y.retryNow = true; await qPut(y); } flush(); }; d.appendChild(a);
+      const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = 'Retirer'; b.style.padding = '6px 10px'; b.onclick = async () => { if (!confirm('Retirer définitivement cette photo ? Elle n’est enregistrée nulle part ailleurs.')) return; await qDel(it.id); paintQueue(); }; d.appendChild(b); }
     $('#queue').appendChild(d);
   }
 }
@@ -435,10 +483,21 @@ addEventListener('online', net); addEventListener('offline', net);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) flush(); });
 setInterval(flush, 20000);
 if (MHIQ.chan) MHIQ.chan.onmessage = () => paintQueue();   // le service worker a avancé
-(async () => { const old = (await qAll()).filter((x) => x.state === 'draft'); const ids = old.filter((x) => x.uploaded).map((x) => x.id); for (const x of old) await qDel(x.id);
-  const byR = new Map(); for (const x of old) if (x.uploaded) { const k = x.r + '|' + x.k; if (!byR.has(k)) byR.set(k, []); byR.get(k).push(x.id); }
-  for (const [rk, L] of byR) { const [r, k] = rk.split('|'); MHIQ.post(r, { a: 'drop', k, ids: L }, true).catch(() => {}); } void ids;   // photos choisies puis page fermée sans « Envoyer »
-  paintSite(); net(); paintQueue(); })();
+/* le téléphone garde les photos même s'il manque de place (sinon le navigateur peut effacer les données d'un site) */
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then((p) => p || navigator.storage.persist()).catch(() => {}); } catch (e) { /* */ }
+/* photos prises puis page fermée avant « Envoyer » (appel, batterie, application quittée) : rien n'est perdu, l'envoi est repris tel quel */
+async function resumeDrafts() {
+  if (!cur || pending.length) return; const old = (await qAll()).filter((x) => x.state === 'draft' && x.k === cur.k && x.buf).sort((a, b) => a.added - b.added); if (!old.length) return;
+  batch = uid();
+  for (const x of old) { x.batch = batch; await qPut(x); const blob = new Blob([x.buf], { type: x.mime || 'image/jpeg' });
+    pending.push({ id: x.id, file: new File([blob], x.name || 'photo.jpg', { type: x.mime || 'image/jpeg' }), ts: x.ts, cam: x.cam, url: URL.createObjectURL(blob), prep: Promise.resolve() }); }
+  showForm();
+  const n = document.createElement('div'); n.id = 'resume'; n.setAttribute('role', 'status');
+  n.style.cssText = 'margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--warnf);color:var(--txt);font-size:14px;line-height:1.4';
+  n.innerHTML = `<b>Envoi pas terminé retrouvé :</b> ${old.length} photo${old.length > 1 ? 's' : ''} prise${old.length > 1 ? 's' : ''} le ${new Date(old[0].ts).toLocaleString('fr-CH', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}. Indiquez la plaque puis touchez « Envoyer ».`;
+  $('#prev').before(n); kick();
+}
+(async () => { paintSite(); net(); paintQueue(); try { await resumeDrafts(); } catch (e) { /* */ } })();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>

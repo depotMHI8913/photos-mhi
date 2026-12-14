@@ -36,7 +36,7 @@ const MHIQ = (() => {
     const L = (await all()).filter((x) => x.batch === batch && x.state === 'wait' && x.uploaded && !x.committed); if (!L.length) return 0;
     const f = L[0]; const items = L.map((x) => ({ id: x.id, ts: x.ts, mime: x.mime, tsSrc: x.tsSrc, cam: x.cam, lat: x.lat, lon: x.lon, acc: x.acc, name: x.name, h0: x.h0, sz0: x.sz0 }));
     const r = await post(f.r, Object.assign({ a: 'commit', k: f.k, items }, ident(f)), keepalive);
-    if (!r || !r.ok) { const err = (r && r.err) || 'refusé'; for (const x of L) { x.state = 'bad'; x.err = err; await put(x); } tell(); return 0; }
+    if (!r || !r.ok) { const err = (r && r.err) || 'refusé'; for (const x of L) { x.state = 'bad'; x.err = err; x.badAt = Date.now(); await put(x); } tell(); return 0; }
     const done = new Set(r.done || []); const missing = new Set(r.missing || []);
     for (const x of L) { const y = await get(x.id); if (!y) continue; if (done.has(x.id)) { y.committed = true; y.state = 'ok'; y.done = Date.now(); noData(y); y.err = ''; } else if (missing.has(x.id)) { y.uploaded = false; } await put(y); }
     tell(); return done.size;
@@ -46,7 +46,7 @@ const MHIQ = (() => {
       if (it.state !== 'wait') return true;
       const r = await post(it.r, Object.assign({ a: 'up', k: it.k, id: it.id, name: it.name, mime: it.mime, b64: await b64(await dataOf(it)), ts: it.ts, tsSrc: it.tsSrc, cam: it.cam, lat: it.lat, lon: it.lon, acc: it.acc, h0: it.h0, sz0: it.sz0, h1: it.h1 }, ident(it)));
       const y = await get(it.id); if (!y) return true;
-      if (r.ok) { y.state = 'ok'; y.committed = y.uploaded = true; y.done = Date.now(); noData(y); y.err = ''; } else { y.state = 'bad'; y.err = r.err || 'refusé'; }
+      if (r.ok) { y.state = 'ok'; y.committed = y.uploaded = true; y.done = Date.now(); noData(y); y.err = ''; } else { y.state = 'bad'; y.err = r.err || 'refusé'; y.badAt = Date.now(); }
       await put(y); tell(); return true;
     }
     const fin = it.state === 'wait';   // « Envoyer » déjà touché : la plaque part avec la photo, un seul appel
@@ -55,13 +55,16 @@ const MHIQ = (() => {
     const r = await post(it.r, body);
     if (!r.ok && /administrateur/i.test(r.err || '')) { legacy = true; return upOne(it); }
     const y = await get(it.id); if (!y) return true;   // annulée entre-temps
-    if (r.ok) { y.uploaded = true; y.recu = r.recu || Date.now(); y.err = ''; if (r.done) { y.committed = true; y.state = 'ok'; y.done = Date.now(); noData(y); } } else { y.state = 'bad'; y.err = r.err || 'refusé'; }
+    if (r.ok) { y.uploaded = true; y.recu = r.recu || Date.now(); y.err = ''; if (r.done) { y.committed = true; y.state = 'ok'; y.done = Date.now(); noData(y); } } else { y.state = 'bad'; y.err = r.err || 'refusé'; y.badAt = Date.now(); }
     await put(y); tell(); return true;
   }
   let running = false;
   async function run() {
     if (running) return; running = true;
     try {
+      /* une photo refusée n'est jamais abandonnée : elle reste sur le téléphone et repart toute seule toutes les 30 minutes
+         (le refus vient souvent d'un réglage du relais, corrigé entre-temps chez MyHome Immobilier) */
+      for (const x of await all()) if (x.state === 'bad' && (hasData(x) || x.uploaded) && (x.retryNow || Date.now() - (x.badAt || 0) > 30 * 60000)) { x.state = 'wait'; x.err = ''; delete x.retryNow; await put(x); }
       for (let round = 0; round < 4; round++) {
         if (typeof navigator !== 'undefined' && navigator.onLine === false) break;
         const L = (await all()).filter((x) => hasData(x) && !x.uploaded && (x.state === 'draft' || x.state === 'wait')).sort((a, b) => (a.state === 'wait' ? 0 : 1) - (b.state === 'wait' ? 0 : 1) || a.added - b.added);

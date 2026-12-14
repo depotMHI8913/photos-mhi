@@ -1,5 +1,5 @@
 // Dépôt de photos MHI : la page s'ouvre aussi sans réseau, et les envois continuent quand la page est fermée
-const V = 'mhi-depot-v6';
+const V = 'mhi-depot-v7';
 const SHELL = ['./', 'index.html', 'envoi.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 importScripts('envoi.js');
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });

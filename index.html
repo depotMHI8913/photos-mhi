@@ -84,6 +84,11 @@
 
   .prev { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
   .prev img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; box-shadow: 0 0 0 1px var(--gris); animation: up .3s ease both; }
+  .addrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .add { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px dashed var(--gris); background: transparent; color: var(--marine); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
+  @media (prefers-color-scheme: dark) { .add { color: var(--txt); } }
+  .add:active { transform: scale(.98); }
+  .addhint { margin-top: 6px; font-size: 13px; }
   .gps { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--sub); margin-top: 10px; }
   .gps:empty { display: none; }
   .gps::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px var(--okf); }
@@ -210,13 +215,13 @@
       <div class="row"><button class="btn ghost hide" id="id-cancel" type="button">Annuler</button><button class="btn" id="id-ok" type="button">Continuer</button></div>
     </div>
     <div class="card" id="pick">
-      <button class="big" id="cam" type="button"><span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.2l1.6-2.4h7.4L17.3 7h2.2A1.5 1.5 0 0 1 21 8.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/><circle cx="12" cy="13.3" r="3.7"/></svg></span><span class="lbl"><b>Prendre une photo</b><small>Le véhicule et sa plaque</small></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button class="big" id="cam" type="button"><span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.2l1.6-2.4h7.4L17.3 7h2.2A1.5 1.5 0 0 1 21 8.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/><circle cx="12" cy="13.3" r="3.7"/></svg></span><span class="lbl"><b>Prendre une photo</b><small>Le véhicule ou son pare-brise</small></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <button class="sec" id="gal" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5.2-5.2L6 20"/></svg>Choisir des photos déjà prises</button>
       <select id="sitesel" class="hide" style="margin-top:12px" aria-label="Site"></select>
       <input type="file" id="fcam" accept="image/*" capture="environment" class="hide">
       <input type="file" id="fgal" accept="image/*" multiple class="hide">
       <ul class="tips">
-        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V11.5l2-5h10l2 5V16"/><path d="M3.5 16h17v2.5h-17z"/><circle cx="7.5" cy="13" r=".6"/><circle cx="16.5" cy="13" r=".6"/></svg><span>Photographiez <b>le véhicule en entier et sa plaque</b> : une photo du pare-brise seul ne suffit pas.</span></li>
+        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V11.5l2-5h10l2 5V16"/><path d="M3.5 16h17v2.5h-17z"/><circle cx="7.5" cy="13" r=".6"/><circle cx="16.5" cy="13" r=".6"/></svg><span>Photographiez <b>le véhicule ou son pare-brise</b> (disque, ticket…). Vous pouvez ajouter <b>plusieurs photos du même véhicule</b> avant d’envoyer.</span></li>
         <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="2"/><path d="M6.5 12h3M12 12h5.5"/></svg><span>Le <b>numéro de plaque</b> est demandé avant l’envoi.</span></li>
         <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Les photos sont envoyées <b>uniquement à MyHome Immobilier</b>, pour le traitement des stationnements non autorisés.</span></li>
       </ul>
@@ -224,6 +229,8 @@
     <div class="card hide" id="form">
       <div class="ctitle"><span class="badge"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg></span><b>Votre envoi</b><span class="count" id="pcount"></span></div>
       <div class="prev" id="prev"></div>
+      <div class="addrow"><button class="add" id="add-cam" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.2l1.6-2.4h7.4L17.3 7h2.2A1.5 1.5 0 0 1 21 8.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/><circle cx="12" cy="13.3" r="3.7"/></svg>Autre photo</button><button class="add" id="add-gal" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5.2-5.2L6 20"/></svg>Galerie</button></div>
+      <div class="muted addhint">Même véhicule : ajoutez par exemple une photo du véhicule et une du disque derrière le pare-brise.</div>
       <div class="gps" id="gps"></div>
       <label for="plaque">Numéro de plaque <span class="req">obligatoire</span></label>
       <div class="plate"><span class="plate-ch" aria-hidden="true"><i></i>CH</span><input id="plaque" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="VD 123 456" maxlength="16" required aria-required="true"></div>
@@ -237,7 +244,7 @@
     <div class="card hide" id="qcard"><div class="ctitle"><b>Vos envois</b></div><div class="qsum" id="qsum"></div><div id="queue" style="margin-top:6px"></div></div>
   </div>
 </main>
-<footer class="foot"><div class="slogan">Votre chez-vous<br>commence avec nous</div><div class="ver">version du 30.11.2026 16:55</div></footer>
+<footer class="foot"><div class="slogan">Votre chez-vous<br>commence avec nous</div><div class="ver">version du 14.12.2026</div></footer>
 <script src="envoi.js"></script>
 <script>
 'use strict';
@@ -317,10 +324,13 @@ function locate() {
   navigator.geolocation.getCurrentPosition((p) => { fix = { lat: +p.coords.latitude.toFixed(6), lon: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy), at: Date.now() }; paintGps(); }, () => { paintGps(); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
 }
 function paintGps() { $('#gps').textContent = !pending.some((p) => p.cam) ? '' : fix ? `Position enregistrée (± ${fix.acc} m)` : 'Position non disponible : pas grave, le site est connu par le lien.'; }
-function showForm() {
-  $('#pick').classList.add('hide'); $('#form').classList.remove('hide');
+function paintPrev() {
   $('#pcount').textContent = pending.length + ' photo' + (pending.length > 1 ? 's' : '');
   $('#prev').innerHTML = ''; for (const p of pending) { const i = new Image(); i.src = p.url; $('#prev').appendChild(i); }
+}
+function showForm() {
+  $('#pick').classList.add('hide'); $('#form').classList.remove('hide');
+  paintPrev();
   $('#who-line').classList.add('hide'); paintIdent(false); $('#pick').classList.add('hide'); $('#plaque').value = ''; $('#note').value = ''; paintGps(); paintPlate(); setTimeout(() => $('#plaque').focus(), 300);
 }
 /* date de prise de vue écrite par l'appareil (EXIF DateTimeOriginal) */
@@ -364,7 +374,8 @@ function addFiles(list, cam) {
       kick(); return pr; });
     pending.push(p);
   }
-  if (pending.length) showForm();
+  if (!pending.length) return;
+  if ($('#form').classList.contains('hide')) showForm(); else { paintPrev(); paintGps(); }   // photo ajoutée au même envoi : la plaque déjà tapée reste
 }
 /* « Annuler » : les photos déjà parties sont effacées du relais */
 async function dropDrafts(ps) { const ids = []; for (const p of ps) { p.gone = true; URL.revokeObjectURL(p.url); const it = await MHIQ.get(p.id); if (it) { if (it.uploaded) ids.push(it.id); await qDel(it.id); } } if (ids.length && cur) MHIQ.post(cur.r, { a: 'drop', k: cur.k, ids }, true).catch(() => {}); }
@@ -372,6 +383,8 @@ $('#cam').onclick = () => { locate(); $('#fcam').value = ''; $('#fcam').click();
 $('#gal').onclick = () => { $('#fgal').value = ''; $('#fgal').click(); };
 $('#fcam').onchange = (e) => addFiles(e.target.files, true);
 $('#fgal').onchange = (e) => addFiles(e.target.files, false);
+$('#add-cam').onclick = () => { locate(); $('#fcam').value = ''; $('#fcam').click(); };   // autre photo du même véhicule (par exemple le disque derrière le pare-brise)
+$('#add-gal').onclick = () => { $('#fgal').value = ''; $('#fgal').click(); };
 $('#cancel').onclick = () => { dropDrafts(pending); pending = []; batch = null; $('#form').classList.add('hide'); $('#pick').classList.remove('hide'); paintIdent(false); };
 const CH = /^(AG|AI|AR|BE|BL|BS|FR|GE|GL|GR|JU|LU|NE|NW|OW|SG|SH|SO|SZ|TG|TI|UR|VD|VS|ZG|ZH)[0-9]{1,6}$/;
 const plateKey = (v) => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
